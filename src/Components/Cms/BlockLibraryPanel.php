@@ -18,6 +18,10 @@ class BlockLibraryPanel extends Form
     {
         $this->pageId = $this->prop('page_id');
         $this->prefixGroup = $this->prop('prefix_group') ?? "";
+
+        if ($this->pageId) {
+            abort_unless(PageModel::findOrFail($this->pageId)->editableByCurrentUser(), 403);
+        }
     }
 
     public function render()
@@ -82,6 +86,8 @@ class BlockLibraryPanel extends Form
         $blockType = request('block_type');
 
         $page = PageModel::findOrFail($pageId);
+        abort_unless($page->editableByCurrentUser(), 403);
+
         $blockService = app(PageBlockService::class);
         $item = $blockService->addBlock($page, $blockType);
 

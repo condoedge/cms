@@ -102,6 +102,7 @@ class TemplateGallery extends Modal
 
         $template = PageModel::findOrFail(request('template_id'));
         $targetPage = PageModel::findOrFail($this->targetPageId);
+        abort_unless($targetPage->editableByCurrentUser(), 403);
 
         app(PageTemplateService::class)->applyTemplateToPage($template, $targetPage);
     }
@@ -109,6 +110,7 @@ class TemplateGallery extends Modal
     public function deleteTemplate()
     {
         $template = PageModel::findOrFail(request('template_id'));
+        abort_unless($template->editableByCurrentUser(), 403);
 
         if ($template->is_template) {
             $template->forceDelete();

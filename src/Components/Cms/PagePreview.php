@@ -50,6 +50,11 @@ class PagePreview extends Query
         $this->pendingItemId = $this->prop('pending_item_id');
         $this->inDrawer = (bool) $this->prop('in_drawer');
 
+        // The editor shows and changes the page; the public render must stay open to visitors.
+        if ($this->withEditor && $this->page->exists) {
+            abort_unless($this->page->editableByCurrentUser(), 403);
+        }
+
         $this->style = 'width: 100%;';
 
         $this->itemsWrapperClass .= ' vlQueryWrapperPagePreview';
@@ -213,6 +218,10 @@ class PagePreview extends Query
         $itemId = request('item_id');
         $pageId = $this?->page?->id ?? request('page_id');
 
+        if ($pageId) {
+            abort_unless(PageModel::findOrFail($pageId)->editableByCurrentUser(), 403);
+        }
+
         return _Rows(
             PageEditor::getPageItemFormComponent($this->prefixGroup, $itemId, [
                 'page_id' => $pageId,
@@ -224,6 +233,7 @@ class PagePreview extends Query
     public function addPageItemColumn($id)
     {
     	$mainPageItem = PageItemModel::findOrFail($id);
+        abort_unless($mainPageItem->page->editableByCurrentUser(), 403);
 
         $mainPageItem->addPageItemColumn();
     }
@@ -231,6 +241,7 @@ class PagePreview extends Query
     public function switchColumnOrder($id)
     {
     	$secondPageItem = PageItemModel::findOrFail($id);
+        abort_unless($secondPageItem->page->editableByCurrentUser(), 403);
 
         $secondPageItem->switchColumnOrder();
     }
@@ -238,6 +249,7 @@ class PagePreview extends Query
     public function duplicatePageItem()
     {
         $pageItem = PageItemModel::findOrFail(request('item_id'));
+        abort_unless($pageItem->page->editableByCurrentUser(), 403);
 
         app(PageBlockService::class)->copyToPage($pageItem, $pageItem->page);
     }
