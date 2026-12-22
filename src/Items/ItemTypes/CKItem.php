@@ -3,6 +3,7 @@
 namespace Anonimatrix\PageEditor\Items\ItemTypes;
 
 use Anonimatrix\PageEditor\Items\PageItemType;
+use Anonimatrix\PageEditor\Support\HtmlSanitizer;
 
 class CKItem extends PageItemType
 {
@@ -41,8 +42,9 @@ class CKItem extends PageItemType
     {
         $this->styles->removeProperties(['text-align']);
 
-        return _Html($this->content)->replaceCKEditorContent($this->variables)
-            ->class('ckEditorContent');
+        $text = replaceAllMentions($this->content, $this->variables);
+
+        return _Html(HtmlSanitizer::clean($text))->class('ckEditorContent');
     }
 
     public function toHtml(): string
@@ -51,7 +53,7 @@ class CKItem extends PageItemType
 
         $text = replaceAllMentions($this->content, $this->variables);
 
-        return '<div style="' . $this->styles . '">' . $text . '</div>';
+        return '<div style="' . $this->styles . '">' . HtmlSanitizer::clean($text) . '</div>';
     }
 
     public function beforeMountInGroup($groupItem)

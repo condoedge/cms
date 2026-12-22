@@ -6,6 +6,7 @@ use Anonimatrix\PageEditor\Casts\Style;
 use Anonimatrix\PageEditor\Items\PageItemType;
 use Anonimatrix\PageEditor\Models\PageItem;
 use Anonimatrix\PageEditor\Support\Facades\PageStyle;
+use Anonimatrix\PageEditor\Support\HtmlSanitizer;
 
 class ButtonItem extends PageItemType
 {
@@ -105,7 +106,7 @@ class ButtonItem extends PageItemType
     {
         return !$this->content->href || !$this->content->title ? null : _Link($this->content->title)
             ->target('_blank')
-            ->href($this->content->href);
+            ->href(HtmlSanitizer::safeUrl($this->content->href));
     }
 
     public function toHtml(): string
@@ -118,7 +119,7 @@ class ButtonItem extends PageItemType
         $borderRadius = (int) ($this->styles->border_radius_raw ?: 5);
 
         return view('cms::items.button', [
-            'href' => htmlspecialchars($this->content->href, ENT_QUOTES),
+            'href' => htmlspecialchars(HtmlSanitizer::safeUrl($this->content->href), ENT_QUOTES),
             'title' => htmlspecialchars($this->content->title, ENT_QUOTES),
             'bgColor' => $this->styles->background_color ?: '#2563eb',
             'textColor' => $this->styles->color ?: '#ffffff',
