@@ -83,6 +83,22 @@ class Page extends PageModel
     }
 
     /* CALCULATED FIELDS */
+    /**
+     * May the current user edit this page in the editor. Mirrors the package's team ownership
+     * convention: a cms admin, or a manager acting in the page's own team. True when teams are off.
+     */
+    public function editableByCurrentUser(): bool
+    {
+        if (!Features::hasFeature('teams')) {
+            return true;
+        }
+
+        $user = auth()->user();
+
+        return (bool) $user && ($user->isCmsAdmin()
+            || ($this->team_id && (int) $this->team_id === (int) $user->current_team_id));
+    }
+
     public function getHtmlContent($variables = [])
     {
         return $this->orderedMainPageItems()->get()->reduce(function($html, $pageItem) use ($variables){
